@@ -35,6 +35,9 @@ help:
 	@echo "  make worker W=myworker TASKFILE=task.txt"
 	@echo "  make worker W=myworker ENV=.env2"
 	@echo "  make worker W=myworker                  (interactive, no initial TASK)"
+	@echo "  make worker W=myworker CLAUDE_CODE_MAX_CONTEXT_TOKENS=131072"
+	@echo "                      Match agent+supervisor context window to your local model"
+	@echo "                      (persist it in .env instead; env file wins over this)"
 	@echo ""
 	@echo "Worker management:"
 	@echo "  make workers            List worker runs (folders under workspaces/)"
@@ -107,7 +110,11 @@ build-clean: build-base
 env:
 	@if [ -f .env ]; then \
 		echo "=== Current Configuration ==="; \
-		grep -v "SECRET\|KEY\|TOKEN\|PASSWORD" .env | grep -v "^#" | grep -v "^$$"; \
+		grep -v "SECRET\|KEY\|PASSWORD\|AUTH_TOKEN\|API_TOKEN" .env | grep -v "^#" | grep -v "^$$"; \
+		if ! grep -q "^CLAUDE_CODE_MAX_CONTEXT_TOKENS=" .env; then \
+			echo "# CLAUDE_CODE_MAX_CONTEXT_TOKENS not set - using Claude Code default"; \
+			echo "#   set it to your model's served context size (see .env.example)"; \
+		fi; \
 		echo ""; \
 		echo "(Secrets hidden)"; \
 	else \

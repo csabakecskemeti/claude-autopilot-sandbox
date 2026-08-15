@@ -21,6 +21,9 @@ services:
       - ANTHROPIC_AUTH_TOKEN=${LLM_AUTH_TOKEN:-lmstudio}
       # Disable extended thinking (local LLMs don't support it)
       - MAX_THINKING_TOKENS=0
+      # Context window of the local model (set CLAUDE_CODE_MAX_CONTEXT_TOKENS in .env).
+      # Pass-through form: omitted entirely when unset, so Claude Code keeps its default.
+      - CLAUDE_CODE_MAX_CONTEXT_TOKENS
       # SearXNG web search URL (run 'make searxng-start' on host)
       - SEARXNG_URL=${SEARXNG_URL:-http://host.docker.internal:8888}
       # Vision model config (defaults to same backend as LLM, can override)
@@ -139,6 +142,8 @@ services:
       - LLM_MODEL=${SUPERVISOR_LLM_MODEL:-${LLM_MODEL:-}}
       # Disable extended thinking
       - MAX_THINKING_TOKENS=0
+      # Context window of the local model (same value as the agent; unset = Claude Code default)
+      - CLAUDE_CODE_MAX_CONTEXT_TOKENS
       # Vision model config
       - VISION_API_URL=http://${SUPERVISOR_LLM_HOST:-${LLM_HOST}}:${SUPERVISOR_LLM_PORT:-${LLM_PORT:-11234}}
       - VISION_API_TOKEN=${SUPERVISOR_LLM_AUTH_TOKEN:-${LLM_AUTH_TOKEN:-lmstudio}}

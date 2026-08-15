@@ -185,6 +185,24 @@ Prefer **`make setup`** → **`.env`**. Template: **`.env.example`**.
 
 Project-level hook env is generated at container start (see `scripts/init-workspace.sh`).
 
+### Model context size
+
+Claude Code assumes an Anthropic-sized context window. If your local model serves a smaller
+one, set the real size so Claude Code compacts before overflowing the backend:
+
+```bash
+# In .env (or any alternate env file)
+CLAUDE_CODE_MAX_CONTEXT_TOKENS=131072
+
+# Or per-run
+CLAUDE_CODE_MAX_CONTEXT_TOKENS=32768 make worker W=myproject TASK="task"
+```
+
+Use the context length the backend actually serves (vLLM `--max-model-len`, the context set on
+the model in LM Studio), leaving headroom for the response. The value is passed to **both** the
+agent and supervisor containers; when unset, the variable is not injected at all and Claude Code
+keeps its default.
+
 ## How the supervisor works (per run)
 
 1. Agent tries to stop → Stop hook (Langfuse if enabled, then supervisor).
