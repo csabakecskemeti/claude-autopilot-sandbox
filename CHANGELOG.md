@@ -4,6 +4,13 @@ All notable changes to Claude Autopilot Sandbox will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Web search 400 errors** — the agent could reach the native `WebSearch` tool, which fails against a local LLM backend with `litellm.BadRequestError: ... When using 'tool_choice', 'tools' must be set`. Native `WebSearch`/`WebFetch` are Anthropic server-side tools: LiteLLM strips the `web_search_20250305` server tool when translating to OpenAI format but still forwards `tool_choice`, so vLLM rejects the request.
+  - Root cause: `managed-settings.json` sets `allowManagedPermissionRulesOnly: true`, which makes Claude Code **ignore permission rules from user, project, local and `--settings` files entirely** — so the `"deny": ["WebSearch", "WebFetch", ...]` lists in `~/.claude/settings.json` and `~/workspace/.claude/settings.json` had no effect and the tools stayed reachable.
+  - Moved the `WebSearch` / `WebFetch` / `EnterPlanMode` / `TodoWrite` denies into `worker-managed/managed-settings.json` and `supervisor-managed/managed-settings.json`, the only source of permission rules under that flag.
+  - Added `--disallowedTools WebSearch,WebFetch` to the agent `ENTRYPOINT` and to the supervisor's `claude` invocation as a second line of defence (CLI deny rules still apply under `allowManagedPermissionRulesOnly`).
+  - `CLAUDE.md` now names the search tool by its exact id, `mcp__searxng__web_search`, and states that the built-in tools are denied — the previous wording ("use the `web_search` MCP tool") led the agent to the built-in one.
+
 ### Changed (Makefile CLI)
 - **`make worker`** with **`W=`** (label), **`TASK=`**, **`TASKFILE=`**; lifecycle uses **`W=<full_worker_run_id>`** for **`worker-info`**, **`attach`**, **`stop`**, **`worker-clean`**, **`worker-remove`**.
 - **`make workers`** / **`workers-clean`**; **`scripts/pick-running-worker.sh`** when `W=` is omitted on **`attach`**, **`worker-info`**, and **`stop`** (one runner auto-selected; menu if several).

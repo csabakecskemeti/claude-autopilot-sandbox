@@ -260,10 +260,17 @@ def run_supervisor(prompt: str, workspace: Path) -> tuple[str, str]:
     """
     log.info(f"Running supervisor in workspace: {workspace}")
 
+    # --disallowedTools: native WebSearch/WebFetch are Anthropic server-side tools and
+    # cannot work through LiteLLM/vLLM (the server tool is stripped from `tools`,
+    # `tool_choice` is not -> 400). The deny list in settings.json does not cover this
+    # because managed-settings.json sets allowManagedPermissionRulesOnly:true, which makes
+    # Claude Code ignore permission rules from every non-managed settings file. CLI deny
+    # rules still apply under that flag.
     cmd = [
         "claude",
         "--dangerously-skip-permissions",
         "--allowedTools", "*",
+        "--disallowedTools", "WebSearch,WebFetch",
         "-p", prompt
     ]
 

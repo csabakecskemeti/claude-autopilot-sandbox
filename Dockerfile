@@ -99,5 +99,12 @@ ENV LLM_MODEL=${LLM_MODEL}
 # NOTE (2026-06-08): Removed --allowedTools '*' flag - deprecated in Claude Code v2.1.166
 # Permissions now handled via "defaultMode": "bypassPermissions" in settings.json
 # See: https://code.claude.com/docs/en/changelog (v2.1.166)
-ENTRYPOINT ["/bin/bash", "-c", "~/.claude/scripts/init-workspace.sh && if [ -n \"$ORIGINAL_TASK\" ]; then exec claude --model \"$LLM_MODEL\" --dangerously-skip-permissions \"$ORIGINAL_TASK\"; else exec claude --model \"$LLM_MODEL\" --dangerously-skip-permissions; fi"]
+#
+# NOTE (2026-09-18): --disallowedTools is a second line of defence for the
+# WebSearch/WebFetch block. /etc/claude-code/managed-settings.json sets
+# allowManagedPermissionRulesOnly:true, which makes Claude Code ignore permission
+# rules from user/project/local/--settings files entirely - so the deny lists in
+# settings.json never applied and native WebSearch stayed reachable. CLI deny rules
+# still apply under that flag, so this holds even if the managed file drifts.
+ENTRYPOINT ["/bin/bash", "-c", "~/.claude/scripts/init-workspace.sh && if [ -n \"$ORIGINAL_TASK\" ]; then exec claude --model \"$LLM_MODEL\" --dangerously-skip-permissions --disallowedTools WebSearch,WebFetch \"$ORIGINAL_TASK\"; else exec claude --model \"$LLM_MODEL\" --dangerously-skip-permissions --disallowedTools WebSearch,WebFetch; fi"]
 CMD []

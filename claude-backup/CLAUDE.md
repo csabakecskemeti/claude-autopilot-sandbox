@@ -77,10 +77,14 @@ All skills are in `~/.claude/skills/`. **Read each `SKILL.md` for usage.**
 
 ## Web Search (MCP Tool)
 
-Use the `web_search` MCP tool for web searches:
+**The only working web search is the MCP tool `mcp__searxng__web_search`.** Call it by that
+exact name — do NOT use the built-in `WebSearch` or `WebFetch` tools. Those are Anthropic
+server-side tools; against this local LLM backend they fail with
+`400 ... When using 'tool_choice', 'tools' must be set`. They are denied, and retrying them
+or rephrasing the query will not help.
 
 ```
-Use the web_search tool to search for "your query here"
+mcp__searxng__web_search(query: "your query here")
 ```
 
 This tool:
@@ -88,6 +92,9 @@ This tool:
 - Returns titles, URLs, snippets, and source engines
 - Fast (~1-2 seconds)
 - No rate limits
+
+To retrieve the contents of a specific URL (the `WebFetch` replacement), use the `/fetch`
+skill or `curl`.
 
 ---
 

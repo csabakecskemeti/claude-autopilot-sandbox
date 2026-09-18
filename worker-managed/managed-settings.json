@@ -4,7 +4,12 @@
   "allowManagedMcpServersOnly": true,
   "allowManagedPermissionRulesOnly": true,
   "permissions": {
+    "_comment": "allowManagedPermissionRulesOnly:true makes THIS the only source of permission rules - deny lists in ~/.claude/settings.json and ~/workspace/.claude/settings.json are ignored, so the tool denies below must live here. Native WebSearch/WebFetch are Anthropic server-side tools and cannot work through LiteLLM/vLLM (the server tool is stripped, tool_choice is not -> 400). Use the searxng MCP server instead.",
     "deny": [
+      "WebSearch",
+      "WebFetch",
+      "EnterPlanMode",
+      "TodoWrite",
       "Write(/etc/claude-code/**)",
       "Edit(/etc/claude-code/**)",
       "Write(/etc/claude-hooks/**)",
